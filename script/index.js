@@ -4,6 +4,12 @@ const createEliment = (arr) =>{
 
 }
 
+function pronounceWord(word) {
+  const utterance = new SpeechSynthesisUtterance(word);
+  utterance.lang = "en-EN"; // English
+  window.speechSynthesis.speak(utterance);
+}
+
 const manageSpinner = (status) => {
     if(status===true){
         document.getElementById("spinner").classList.remove("hidden")
@@ -50,7 +56,7 @@ const loadWordDatail = async(id) => {
 };
 
 const displayWordDetails = (word) =>{
-        console.log(word);
+        // console.log(word);
         const detailsBox = document.getElementById("details-container");
         detailsBox.innerHTML = `
                     <div class="">
@@ -116,7 +122,7 @@ const displayLevelWord = (words) => {
                             <i class="fa-solid fa-circle-info"></i>
                             </button>
 
-                            <button class="btn bg-[#1A91FF10] hover:bg-[#1A91FF80]">
+                            <button onclick="pronounceWord('${ word.word}')" class="btn bg-[#1A91FF10] hover:bg-[#1A91FF80]">
                             <i class="fa-solid fa-volume-high"></i>
                             </button>
               </div>
@@ -147,3 +153,20 @@ const levelContainer = document.getElementById("level-container");
 };
 
 loadLessons();
+
+document.getElementById("btn-search").addEventListener("click", () => {
+    removeActive();
+    const input = document.getElementById("input-search");
+    const searchValue = input.value.trim().toLowerCase();
+    // console.log(searchValue);
+
+    fetch("https://openapi.programming-hero.com/api/words/all")
+    .then(res => res.json())
+    .then(data => {
+        const allWords = data.data;
+        // console.log(allWords);
+        const filterWord = allWords.filter(word => word.word.toLowerCase().includes(searchValue));
+        displayLevelWord(filterWord);
+        // console.log(filterWord)
+    })
+})
